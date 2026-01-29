@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AWS Demo App</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            transition: all 0.3s;
+        }
+        .dark-mode {
+            background-color: #333;
+            color: white;
+        }
+        .light-mode {
+            background-color: white;
+            color: black;
+        }
+        .section {
+            border: 1px solid #ccc;
+            padding: 20px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+        #fileList {
+            margin: 10px 0;
+        }
+        .file-item {
+            padding: 5px;
+            cursor: pointer;
+            border: 1px solid #ddd;
+            margin: 2px 0;
+            border-radius: 3px;
+        }
+        .file-item:hover {
+            background-color: #f0f0f0;
+        }
+        .dark-mode .file-item:hover {
+            background-color: #444;
+        }
+        .logs-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        .logs-table th, .logs-table td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        .logs-table th {
+            background-color: #f2f2f2;
+        }
+        .dark-mode .logs-table th {
+            background-color: #444;
+        }
+        .preference-controls {
+            margin-bottom: 10px;
+        }
+        .preference-controls input {
+            padding: 5px;
+            margin-right: 10px;
+            width: 150px;
+        }
+        .preference-controls button {
+            margin-right: 5px;
+            padding: 5px 10px;
+        }
+        button {
+            padding: 8px 15px;
+            margin: 5px;
+            cursor: pointer;
+        }
+        input[type="file"] {
+            margin: 10px 0;
+        }
+        
+        /* Modal Dialog Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        .modal-content {
+            background-color: #fff;
+            margin: 10% auto;
+            padding: 20px;
+            border-radius: 8px;
+            width: 80%;
+            max-width: 500px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+        .dark-mode .modal-content {
+            background-color: #444;
+            color: white;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+        .modal-title {
+            font-size: 18px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .modal-close {
+            cursor: pointer;
+            font-size: 24px;
+            font-weight: bold;
+            background: none;
+            border: none;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+        .modal-close:hover {
+            background-color: #f0f0f0;
+        }
+        .dark-mode .modal-close:hover {
+            background-color: #555;
+        }
+        .modal-body {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+            padding: 10px;
+            background-color: #f9f9f9;
+            border-radius: 4px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        .dark-mode .modal-body {
+            background-color: #333;
+            color: #ff6b6b;
+        }
+        .modal-footer {
+            text-align: right;
+        }
+        .modal-btn {
+            padding: 8px 20px;
+            margin-left: 10px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .modal-btn-primary {
+            background-color: #007bff;
+            color: white;
+        }
+        .modal-btn-primary:hover {
+            background-color: #0056b3;
+        }
+        .modal-btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+        .modal-btn-secondary:hover {
+            background-color: #545b62;
+        }
+        
+        /* Toast notification for success messages */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 4px;
+            color: white;
+            font-weight: bold;
+            z-index: 1001;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.3s, transform 0.3s;
+            max-width: 300px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .toast-success {
+            background-color: #28a745;
+        }
+        .toast-error {
+            background-color: #dc3545;
+        }
+        .toast-info {
+            background-color: #17a2b8;
+        }
+        
+        .error-icon {
+            color: #dc3545;
+            font-size: 20px;
+        }
+        .success-icon {
+            color: #28a745;
+            font-size: 20px;
+        }
+        .info-icon {
+            color: #17a2b8;
+            font-size: 20px;
+        }
+        
+        .demo-label {
+            font-size: 12px;
+            color: #666;
+            font-style: italic;
+            margin-left: 10px;
+        }
+        .dark-mode .demo-label {
+            color: #aaa;
+        }
+        
+        /* Error details in logs */
+        .error-details {
+            background-color: #fff5f5;
+            border: 1px solid #feb2b2;
+            border-radius: 4px;
+            padding: 10px;
+            margin: 10px 0;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 100px;
+            overflow-y: auto;
+        }
+        .dark-mode .error-details {
+            background-color: #2d3748;
+            border-color: #fc8181;
+            color: #fed7d7;
+        }
+    </style>
+</head>
+<body class="light-mode">
+    <!-- Error Modal Dialog -->
+    <div id="errorModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <span class="error-icon">⚠️</span>
+                    <span>Error Details</span>
+                </div>
+                <button class="modal-close" onclick="closeErrorModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="errorModalBody">
+                <!-- Error details will appear here -->
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn modal-btn-primary" onclick="closeErrorModal()">OK</button>
+                <button class="modal-btn modal-btn-secondary" onclick="copyErrorDetails()">Copy</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <div class="section">
+        <h2>Theme Preference <span class="demo-label">(DynamoDB Demo)</span></h2>
+        <div class="preference-controls">
+            <label for="username">Username:</label>
+            <input type="text" id="username" placeholder="Enter username">
+            <button onclick="loadUserTheme()">Load Preferences</button>
+        </div>
+        <div>
+            <button onclick="toggleTheme()">Toggle Theme</button>
+            <span id="currentTheme">Current: Light</span>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>File Operations <span class="demo-label">(S3 Demo)</span></h2>
+        <div>
+            <input type="file" id="fileInput">
+            <button onclick="uploadFile()">Upload File</button>
+            <button onclick="listFiles()">Refresh File List</button>
+        </div>
+        <div id="fileList"></div>
+    </div>
+
+    <div class="section">
+        <h2>Activity Logs <span class="demo-label">(RDS MySQL Demo)</span></h2>
+        <button onclick="refreshLogs()">Refresh Logs</button>
+        <table class="logs-table">
+            <thead>
+                <tr>
+                    <th>Timestamp</th>
+                    <th>Action</th>
+                    <th>Details</th>
+                </tr>
+            </thead>
+            <tbody id="logsTableBody">
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        // API Endpoints - REPLACE with your actual API Gateway URL
+        // Example: 'https://abcdef123.execute-api.us-east-1.amazonaws.com'
+        const API_BASE_URL = 'YOUR_API_GATEWAY_URL_HERE';
+        
+        const API_ENDPOINTS = {
+            upload: `${API_BASE_URL}/upload`,
+            files: `${API_BASE_URL}/files`,
+            download: `${API_BASE_URL}/download`,
+            getPreferences: `${API_BASE_URL}/preferences/get`,
+            updatePreferences: `${API_BASE_URL}/preferences/update`,
+            logs: `${API_BASE_URL}/logs`
+        };
+
+        // Toast notification helper
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast toast-${type}`;
+            
+            // Show the toast
+            setTimeout(() => {
+                toast.classList.add('show');
+            }, 10);
+            
+            // Auto-hide after 3 seconds for success, 5 seconds for errors
+            const hideTime = type === 'success' ? 3000 : 5000;
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, hideTime);
+        }
+
+        // Show error modal with details
+        function showErrorModal(title, errorDetails) {
+            const modal = document.getElementById('errorModal');
+            const modalBody = document.getElementById('errorModalBody');
+            
+            let formattedError = '';
+            if (typeof errorDetails === 'string') {
+                try {
+                    // Try to parse as JSON
+                    const parsed = JSON.parse(errorDetails);
+                    formattedError = JSON.stringify(parsed, null, 2);
+                } catch {
+                    formattedError = errorDetails;
+                }
+            } else if (typeof errorDetails === 'object') {
+                formattedError = JSON.stringify(errorDetails, null, 2);
+            } else {
+                formattedError = String(errorDetails);
+            }
+            
+            modalBody.textContent = formattedError;
+            modal.style.display = 'block';
+            
+            // Also show in console for debugging
+            console.error(title, errorDetails);
+        }
+
+        // Close error modal
+        function closeErrorModal() {
+            document.getElementById('errorModal').style.display = 'none';
+        }
+
+        // Copy error details to clipboard
+        function copyErrorDetails() {
+            const errorText = document.getElementById('errorModalBody').textContent;
+            navigator.clipboard.writeText(errorText)
+                .then(() => showToast('Error details copied to clipboard', 'info'))
+                .catch(err => console.error('Failed to copy:', err));
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('errorModal');
+            if (event.target === modal) {
+                closeErrorModal();
+            }
+        }
+
+        // Enhanced error handler for API calls
+        async function handleApiCall(apiCall, successMessage = 'Operation completed successfully') {
+            try {
+                const response = await apiCall();
+                
+                if (!response.ok) {
+                    // Try to get error details from response
+                    let errorDetails = `HTTP ${response.status}: ${response.statusText}`;
+                    try {
+                        const errorData = await response.json();
+                        errorDetails = JSON.stringify(errorData, null, 2);
+                    } catch {
+                        // If response is not JSON, get text
+                        const text = await response.text();
+                        if (text) errorDetails = text;
+                    }
+                    
+                    showErrorModal('API Error', errorDetails);
+                    return null;
+                }
+                
+                const data = await response.json();
+                if (successMessage) {
+                    showToast(successMessage, 'success');
+                }
+                return data;
+            } catch (error) {
+                console.error('API call failed:', error);
+                showErrorModal('Network Error', {
+                    message: error.message,
+                    stack: error.stack,
+                    url: error.url || 'Unknown URL'
+                });
+                return null;
+            }
+        }
+
+        // Theme Functions
+        async function loadUserTheme() {
+            const username = document.getElementById('username').value.trim();
+            if (!username) {
+                showErrorModal('Input Error', 'Please enter a username');
+                return;
+            }
+
+            const data = await handleApiCall(
+                () => fetch(`${API_ENDPOINTS.getPreferences}?userId=${username}`),
+                null // No success toast for load
+            );
+            
+            if (data) {
+                const theme = data.theme || 'light';
+                applyTheme(theme);
+                showToast(`Theme loaded: ${theme} mode`, 'success');
+                refreshLogs();
+            }
+        }
+
+        function applyTheme(theme) {
+            const body = document.body;
+            body.classList.remove('dark-mode', 'light-mode');
+            body.classList.add(`${theme}-mode`);
+            document.getElementById('currentTheme').textContent = `Current: ${theme.charAt(0).toUpperCase() + theme.slice(1)}`;
+        }
+
+        async function toggleTheme() {
+            const username = document.getElementById('username').value.trim();
+            if (!username) {
+                showErrorModal('Input Error', 'Please enter a username first');
+                return;
+            }
+
+            const body = document.body;
+            const newTheme = body.classList.contains('dark-mode') ? 'light' : 'dark';
+            
+            const data = await handleApiCall(
+                () => fetch(API_ENDPOINTS.updatePreferences, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        userId: username,
+                        theme: newTheme
+                    })
+                }),
+                `Theme updated to ${newTheme}`
+            );
+            
+            if (data) {
+                applyTheme(newTheme);
+                refreshLogs();
+            }
+        }
+
+        // File Operations
+        async function uploadFile() {
+            const fileInput = document.getElementById('fileInput');
+            const file = fileInput.files[0];
+            if (!file) {
+                showErrorModal('Input Error', 'Please select a file first');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                const base64Content = e.target.result.split(',')[1];
+                
+                const data = await handleApiCall(
+                    () => fetch(API_ENDPOINTS.upload, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            filename: file.name,
+                            content: base64Content,
+                            contentType: file.type
+                        })
+                    }),
+                    'Upload successful'
+                );
+                
+                if (data) {
+                    listFiles();
+                    refreshLogs();
+                    fileInput.value = ''; // Clear file input
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function listFiles() {
+            const data = await handleApiCall(
+                () => fetch(API_ENDPOINTS.files),
+                null
+            );
+            
+            if (!data) return;
+            
+            const fileList = document.getElementById('fileList');
+            
+            if (!data.files || data.files.length === 0) {
+                fileList.innerHTML = '<div>No files found. Upload a file first.</div>';
+                return;
+            }
+            
+            fileList.innerHTML = '<div><strong>Click a file to download:</strong></div>';
+            
+            data.files.forEach(file => {
+                const div = document.createElement('div');
+                div.className = 'file-item';
+                div.textContent = `${file.Key} (${formatFileSize(file.Size)})`;
+                div.title = `Last modified: ${new Date(file.LastModified).toLocaleString()}`;
+                div.onclick = () => downloadFile(file.Key);
+                fileList.appendChild(div);
+            });
+        }
+
+        async function downloadFile(filename) {
+            showToast(`Downloading ${filename}...`, 'info');
+            
+            // Use path parameter: /download/{filename}
+            const data = await handleApiCall(
+                () => fetch(`${API_ENDPOINTS.download}/${encodeURIComponent(filename)}`),
+                null // We'll show success message manually
+            );
+            
+            if (!data) return;
+            
+            try {
+                // FIXED: Use data.content (NOT data.body)
+                const binaryString = atob(data.content);
+                const bytes = new Uint8Array(binaryString.length);
+                for (let i = 0; i < binaryString.length; i++) {
+                    bytes[i] = binaryString.charCodeAt(i);
+                }
+                
+                const blob = new Blob([bytes], { type: data.contentType });
+                
+                // Create download link
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = data.filename || filename;
+                a.style.display = 'none';
+                document.body.appendChild(a);
+                a.click();
+                
+                // Cleanup
+                setTimeout(() => {
+                    window.URL.revokeObjectURL(url);
+                    document.body.removeChild(a);
+                }, 100);
+                
+                showToast(`${filename} downloaded successfully`, 'success');
+                refreshLogs();
+            } catch (error) {
+                showErrorModal('Download Processing Error', {
+                    message: error.message,
+                    filename: filename,
+                    dataReceived: data
+                });
+            }
+        }
+
+        // Helper function to format file size
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        // Logs Functions
+        async function refreshLogs() {
+            const logs = await handleApiCall(
+                () => fetch(API_ENDPOINTS.logs),
+                null
+            );
+            
+            if (!logs) return;
+            
+            const logsTableBody = document.getElementById('logsTableBody');
+            
+            if (!logs || logs.length === 0) {
+                logsTableBody.innerHTML = '<tr><td colspan="3">No logs found</td></tr>';
+                return;
+            }
+            
+            logsTableBody.innerHTML = '';
+            
+            logs.forEach(log => {
+                const row = document.createElement('tr');
+                
+                // Highlight error logs
+                const isError = log.action && log.action.includes('ERROR');
+                if (isError) {
+                    row.style.backgroundColor = 'rgba(220, 53, 69, 0.1)';
+                }
+                
+                row.innerHTML = `
+                    <td>${new Date(log.timestamp).toLocaleString()}</td>
+                    <td>${log.action}</td>
+                    <td>${log.details}</td>
+                `;
+                logsTableBody.appendChild(row);
+            });
+        }
+
+        // Initial setup
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check if API URL is set
+            if (API_BASE_URL.includes('YOUR_API_GATEWAY_URL_HERE')) {
+                showErrorModal('Configuration Error', 
+                    'Please update API_BASE_URL with your actual API Gateway URL\n\n' +
+                    'Go to: AWS Console > API Gateway > Your API > Stages > Default Stage\n' +
+                    'Copy the "Invoke URL" and paste it in the JavaScript code.\n\n' +
+                    'Example: https://abcdef123.execute-api.us-east-1.amazonaws.com'
+                );
+            }
+            
+            applyTheme('light'); // Default theme
+            listFiles();
+            refreshLogs();
+            
+            // Add some helpful instructions
+            console.log('AWS Demo App initialized');
+            console.log('API Endpoints:', API_ENDPOINTS);
+            console.log('Instructions:');
+            console.log('1. Update API_BASE_URL with your actual API Gateway URL');
+            console.log('2. Enter username and test theme preferences');
+            console.log('3. Upload and download files');
+            console.log('4. Check activity logs');
+        });
+    </script>
+</body>
+</html>

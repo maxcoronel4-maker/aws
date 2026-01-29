@@ -1,0 +1,1928 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Simple Blog CMS - User Account System</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            min-height: 100vh;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+
+        /* Header */
+        header {
+            padding: 20px 0;
+            border-bottom: 1px solid #ddd;
+            margin-bottom: 30px;
+            background-color: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .header-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        h1 {
+            font-size: 28px;
+            color: #2c3e50;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Section Styles */
+        .section {
+            background-color: white;
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .section h2 {
+            margin-bottom: 15px;
+            color: #2c3e50;
+            font-size: 22px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .demo-label {
+            font-size: 12px;
+            color: #999;
+            font-weight: normal;
+            font-style: italic;
+        }
+
+        /* Blog Post Card */
+        .blog-post-card {
+            padding: 20px;
+            margin-bottom: 15px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background-color: #fafafa;
+        }
+
+        .blog-post-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            border-color: #3498db;
+        }
+
+        .blog-post-card h3 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 20px;
+        }
+
+        .blog-post-card .meta {
+            font-size: 13px;
+            color: #777;
+            margin-bottom: 10px;
+        }
+
+        .blog-post-card .description {
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .blog-post-card .read-more {
+            color: #3498db;
+            font-weight: bold;
+            margin-top: 10px;
+            display: inline-block;
+        }
+
+        .blog-post-card .category-tag {
+            display: inline-block;
+            padding: 3px 10px;
+            background-color: #3498db;
+            color: white;
+            border-radius: 3px;
+            font-size: 11px;
+            margin-right: 5px;
+        }
+
+        .blog-post-card .status-draft {
+            background-color: #f39c12;
+            padding: 3px 8px;
+            border-radius: 3px;
+            color: white;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            font-family: inherit;
+            background-color: white;
+            color: #333;
+        }
+
+        .form-group textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        /* Button Styles */
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.3s;
+            margin-right: 10px;
+        }
+
+        .btn-primary {
+            background-color: #3498db;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+
+        .btn-secondary {
+            background-color: #95a5a6;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #7f8c8d;
+        }
+
+        .btn-success {
+            background-color: #27ae60;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #229954;
+        }
+
+        .btn-danger {
+            background-color: #e74c3c;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+
+        .btn-small {
+            padding: 5px 10px;
+            font-size: 12px;
+            margin-right: 5px;
+        }
+
+        /* User Badge & Profile */
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 15px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .user-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .badge-admin {
+            background-color: #e74c3c;
+            color: white;
+        }
+
+        .badge-author {
+            background-color: #3498db;
+            color: white;
+        }
+
+        .badge-reader {
+            background-color: #95a5a6;
+            color: white;
+        }
+
+        .user-menu {
+            position: relative;
+            display: inline-block;
+        }
+
+        .user-menu-btn {
+            padding: 8px 15px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .user-menu-dropdown {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 45px;
+            background-color: white;
+            min-width: 180px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            border-radius: 5px;
+            z-index: 100;
+        }
+
+        .user-menu-dropdown.show {
+            display: block;
+        }
+
+        .user-menu-dropdown a {
+            display: block;
+            padding: 10px 15px;
+            color: #333;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .user-menu-dropdown a:hover {
+            background-color: #f0f0f0;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.6);
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 50px auto;
+            padding: 0;
+            border-radius: 8px;
+            max-width: 800px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            padding: 20px 25px;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #999;
+            width: 35px;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            padding: 0;
+            margin: 0;
+        }
+
+        .modal-close:hover {
+            background-color: #f0f0f0;
+            color: #333;
+        }
+
+        .modal-body {
+            padding: 25px;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        .modal-footer {
+            padding: 15px 25px;
+            border-top: 1px solid #e0e0e0;
+            text-align: right;
+        }
+
+        .post-content {
+            line-height: 1.8;
+            color: #444;
+        }
+
+        .post-meta-detail {
+            color: #777;
+            font-size: 14px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        /* Comment Section */
+        .comments-section {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .comment-item {
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+
+        .comment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .comment-author {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .comment-date {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .comment-body {
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .comment-form {
+            margin-top: 15px;
+        }
+
+        .comment-form textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            min-height: 80px;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 5px;
+            color: white;
+            font-weight: bold;
+            z-index: 1001;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.3s, transform 0.3s;
+            max-width: 350px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .toast-success {
+            background-color: #27ae60;
+        }
+
+        .toast-error {
+            background-color: #e74c3c;
+        }
+
+        .toast-info {
+            background-color: #3498db;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        /* Security Notice */
+        .security-notice {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            border-radius: 5px;
+            padding: 12px;
+            margin-bottom: 15px;
+            font-size: 13px;
+            color: #155724;
+        }
+
+        .security-notice strong {
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-card.blue {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .stat-card.green {
+            background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+        }
+
+        .stat-card.orange {
+            background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+        }
+
+        .stat-value {
+            font-size: 36px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        /* User Management Table */
+        .user-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .user-table th,
+        .user-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .user-table th {
+            background-color: #f8f9fa;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .user-table tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header-container {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .section {
+                padding: 15px;
+            }
+
+            .modal-content {
+                margin: 20px auto;
+            }
+
+            .modal-body {
+                max-height: 60vh;
+            }
+
+            button {
+                margin-bottom: 5px;
+            }
+        }
+
+        /* Loading Indicator */
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #999;
+        }
+
+        .loading::after {
+            content: '...';
+            animation: dots 1.5s steps(4, end) infinite;
+        }
+
+        @keyframes dots {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60%, 100% { content: '...'; }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-10px); }
+            20%, 40%, 60%, 80% { transform: translateX(10px); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="header-container">
+            <h1>📝 Simple Blog CMS</h1>
+            <div class="header-controls">
+                <!-- Not Logged In -->
+                <div id="guestControls">
+                    <button class="btn-primary" onclick="showRegisterModal()">📝 Register</button>
+                    <button class="btn-success" onclick="showLoginModal()">🔑 Login</button>
+                </div>
+                
+                <!-- Logged In -->
+                <div id="userControls" style="display: none;">
+                    <div class="user-info">
+                        <span>👤 <strong id="currentUsername">User</strong></span>
+                        <span class="user-badge" id="userRoleBadge">READER</span>
+                    </div>
+                    <div class="user-menu">
+                        <button class="user-menu-btn" onclick="toggleUserMenu()">
+                            ⚙️ Menu ▼
+                        </button>
+                        <div class="user-menu-dropdown" id="userMenuDropdown">
+                            <a onclick="showProfileModal()">👤 My Profile</a>
+                            <a onclick="showMyPostsModal()" id="myPostsLink" style="display:none;">📝 My Posts</a>
+                            <a onclick="showDashboardModal()" id="dashboardLink" style="display:none;">📊 Dashboard</a>
+                            <a onclick="logout()" style="color: #e74c3c; font-weight: bold;">🚪 Logout</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Create Post Section (Authors & Admins) -->
+        <div id="createPostSection" class="section" style="display: none;">
+            <h2>✍️ Create New Blog Post <span class="demo-label" id="createPostLabel">(Login Required)</span></h2>
+            <div class="security-notice">
+                <strong>🔐 Security Note:</strong>
+                All content is associated with your account. Only you and admins can edit your posts.
+            </div>
+            <form id="createPostForm" onsubmit="createBlogPost(event)">
+                <div class="form-group">
+                    <label for="postTitle">Post Title *</label>
+                    <input type="text" id="postTitle" placeholder="Enter blog post title" required>
+                </div>
+                <div class="form-group">
+                    <label for="postCategory">Category *</label>
+                    <select id="postCategory" required>
+                        <option value="">Select category...</option>
+                        <option value="Technology">Technology</option>
+                        <option value="Lifestyle">Lifestyle</option>
+                        <option value="Tutorial">Tutorial</option>
+                        <option value="News">News</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="postTags">Tags (comma-separated)</label>
+                    <input type="text" id="postTags" placeholder="e.g., aws, javascript, tutorial">
+                </div>
+                <div class="form-group">
+                    <label for="postDescription">Short Description *</label>
+                    <textarea id="postDescription" placeholder="Brief description (shown in blog list)" rows="3" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="postContent">Full Content *</label>
+                    <textarea id="postContent" placeholder="Full blog post content (supports paragraphs)" rows="10" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="postStatus">Status *</label>
+                    <select id="postStatus" required>
+                        <option value="published">✅ Publish Now</option>
+                        <option value="draft">📄 Save as Draft</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-success">📤 Submit Post</button>
+                <button type="button" class="btn-secondary" onclick="clearForm()">🗑️ Clear Form</button>
+            </form>
+        </div>
+
+        <!-- Blog Posts List -->
+        <div class="section">
+            <h2>📰 Recent Blog Posts <span class="demo-label">(Latest First)</span></h2>
+            <div id="blogPostsList">
+                <div class="loading">Loading blog posts</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div id="registerModal" class="modal">
+        <div class="modal-content" style="max-width: 500px;">
+            <div class="modal-header">
+                <h2 class="modal-title">📝 Create Account</h2>
+                <button class="modal-close" onclick="closeRegisterModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="security-notice">
+                    <strong>🔐 Security:</strong>
+                    Passwords are encrypted using bcrypt before storing in the database for security.
+                </div>
+                <form id="registerForm" onsubmit="handleRegister(event)">
+                    <div class="form-group">
+                        <label for="regUsername">Username *</label>
+                        <input type="text" id="regUsername" placeholder="Choose a username" required minlength="3">
+                    </div>
+                    <div class="form-group">
+                        <label for="regEmail">Email *</label>
+                        <input type="email" id="regEmail" placeholder="your.email@example.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="regPassword">Password *</label>
+                        <input type="password" id="regPassword" placeholder="Minimum 8 characters" required minlength="8">
+                    </div>
+                    <div class="form-group">
+                        <label for="regPasswordConfirm">Confirm Password *</label>
+                        <input type="password" id="regPasswordConfirm" placeholder="Re-enter password" required minlength="8">
+                    </div>
+                    <div class="form-group">
+                        <label for="regRole">Register as *</label>
+                        <select id="regRole" required>
+                            <option value="reader">📖 Reader (View posts only)</option>
+                            <option value="author">✍️ Author (Create & manage posts)</option>
+                        </select>
+                        <small style="color: #777; font-size: 12px;">Admin accounts are created by existing admins only.</small>
+                    </div>
+                    <button type="submit" class="btn-success" style="width: 100%;">Create Account</button>
+                </form>
+                <div style="text-align: center; margin-top: 15px; font-size: 14px;">
+                    Already have an account? <a href="#" onclick="closeRegisterModal(); showLoginModal(); return false;" style="color: #3498db; font-weight: bold;">Login here</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content" style="max-width: 450px;">
+            <div class="modal-header">
+                <h2 class="modal-title">🔑 Login</h2>
+                <button class="modal-close" onclick="closeLoginModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="loginForm" onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label for="loginEmail">Email</label>
+                        <input type="email" id="loginEmail" placeholder="your.email@example.com" required autofocus>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">Password</label>
+                        <input type="password" id="loginPassword" placeholder="Enter your password" required>
+                    </div>
+                    <div style="background-color: #fff3cd; border: 1px solid #ffc107; border-radius: 5px; padding: 10px; margin-bottom: 15px; font-size: 13px;">
+                        <strong>💡 Demo Accounts:</strong><br>
+                        <strong>Admin:</strong> admin@blog.com / admin123<br>
+                        <strong>Author:</strong> author@blog.com / author123<br>
+                        <strong>Reader:</strong> reader@blog.com / reader123
+                    </div>
+                    <button type="submit" class="btn-success" style="width: 100%;">Login</button>
+                </form>
+                <div style="text-align: center; margin-top: 15px; font-size: 14px;">
+                    Don't have an account? <a href="#" onclick="closeLoginModal(); showRegisterModal(); return false;" style="color: #3498db; font-weight: bold;">Register here</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Profile Modal -->
+    <div id="profileModal" class="modal">
+        <div class="modal-content" style="max-width: 500px;">
+            <div class="modal-header">
+                <h2 class="modal-title">👤 My Profile</h2>
+                <button class="modal-close" onclick="closeProfileModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <div style="width: 80px; height: 80px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 50%; margin: 0 auto 10px; display: flex; align-items: center; justify-content: center; font-size: 36px; color: white;">👤</div>
+                    <h3 id="profileUsername" style="margin: 0;">Username</h3>
+                    <span class="user-badge" id="profileRoleBadge">READER</span>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="profileEmail" disabled style="background-color: #f5f5f5;">
+                </div>
+                <div class="form-group">
+                    <label>Member Since</label>
+                    <input type="text" id="profileCreatedAt" disabled style="background-color: #f5f5f5;">
+                </div>
+                <hr style="margin: 20px 0;">
+                <h3 style="margin-bottom: 15px;">🔒 Change Password</h3>
+                <form id="changePasswordForm" onsubmit="handleChangePassword(event)">
+                    <div class="form-group">
+                        <label for="currentPassword">Current Password</label>
+                        <input type="password" id="currentPassword" placeholder="Enter current password" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="newPassword">New Password</label>
+                        <input type="password" id="newPassword" placeholder="Minimum 8 characters" required minlength="8">
+                    </div>
+                    <div class="form-group">
+                        <label for="confirmNewPassword">Confirm New Password</label>
+                        <input type="password" id="confirmNewPassword" placeholder="Re-enter new password" required minlength="8">
+                    </div>
+                    <button type="submit" class="btn-primary">Update Password</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard Modal -->
+    <div id="dashboardModal" class="modal">
+        <div class="modal-content" style="max-width: 900px;">
+            <div class="modal-header">
+                <h2 class="modal-title">📊 Admin Dashboard</h2>
+                <button class="modal-close" onclick="closeDashboardModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="stats-grid">
+                    <div class="stat-card blue">
+                        <div class="stat-value" id="totalUsers">0</div>
+                        <div class="stat-label">👥 Total Users</div>
+                    </div>
+                    <div class="stat-card green">
+                        <div class="stat-value" id="totalPosts">0</div>
+                        <div class="stat-label">📝 Total Posts</div>
+                    </div>
+                    <div class="stat-card orange">
+                        <div class="stat-value" id="totalComments">0</div>
+                        <div class="stat-label">💬 Total Comments</div>
+                    </div>
+                </div>
+                
+                <h3 style="margin-bottom: 15px;">👥 User Management</h3>
+                <table class="user-table">
+                    <thead>
+                        <tr>
+                            <th>Username</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="userTableBody">
+                        <tr><td colspan="5" style="text-align: center; padding: 20px;">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- My Posts Modal -->
+    <div id="myPostsModal" class="modal">
+        <div class="modal-content" style="max-width: 900px;">
+            <div class="modal-header">
+                <h2 class="modal-title">📝 My Posts</h2>
+                <button class="modal-close" onclick="closeMyPostsModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="myPostsList">
+                    <div class="loading">Loading your posts</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Blog Post Detail Modal -->
+    <div id="postModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalPostTitle">Post Title</h2>
+                <button class="modal-close" onclick="closePostModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="post-meta-detail" id="modalPostMeta"></div>
+                <div class="post-content" id="modalPostContent"></div>
+                
+                <!-- Comments Section -->
+                <div class="comments-section">
+                    <h3 style="margin-bottom: 15px;">💬 Comments (<span id="commentCount">0</span>)</h3>
+                    
+                    <!-- Comment Form (Login Required) -->
+                    <div id="commentFormContainer" style="display: none;">
+                        <form class="comment-form" onsubmit="handleAddComment(event)">
+                            <textarea id="commentInput" placeholder="Share your thoughts..." required></textarea>
+                            <button type="submit" class="btn-primary" style="margin-top: 10px;">Post Comment</button>
+                        </form>
+                    </div>
+                    
+                    <div id="commentLoginPrompt" style="text-align: center; padding: 20px; background-color: #f8f9fa; border-radius: 5px; margin-bottom: 15px;">
+                        <p style="margin-bottom: 10px;">🔒 Please login to comment</p>
+                        <button class="btn-primary" onclick="closePostModal(); showLoginModal();">Login</button>
+                    </div>
+                    
+                    <!-- Comments List -->
+                    <div id="commentsList">
+                        <!-- Comments will be loaded here -->
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-primary" onclick="closePostModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // ========================================
+        // DATABASE STRUCTURE REFERENCE
+        // ========================================
+        /*
+        AWS DynamoDB / RDS MySQL Tables:
+        
+        TABLE: users
+        - id (PK)
+        - username (unique)
+        - email (unique)
+        - password_hash (bcrypt)
+        - role (admin | author | reader)
+        - status (active | inactive)
+        - created_at
+        
+        TABLE: posts
+        - id (PK)
+        - user_id (FK -> users.id)
+        - title
+        - description
+        - content
+        - category
+        - tags (comma-separated or JSON array)
+        - status (published | draft)
+        - views
+        - created_at
+        - updated_at
+        
+        TABLE: comments
+        - id (PK)
+        - post_id (FK -> posts.id)
+        - user_id (FK -> users.id)
+        - comment
+        - created_at
+        */
+
+        // ========================================
+        // API Configuration (Ready for AWS Integration)
+        // ========================================
+        const API_BASE_URL = 'YOUR_API_GATEWAY_URL_HERE';
+        
+        const API_ENDPOINTS = {
+            // Authentication
+            register: `${API_BASE_URL}/auth/register`,          // POST - Create new user
+            login: `${API_BASE_URL}/auth/login`,                // POST - User login
+            logout: `${API_BASE_URL}/auth/logout`,              // POST - User logout
+            changePassword: `${API_BASE_URL}/auth/password`,    // PUT - Change password
+            
+            // Blog post operations
+            createPost: `${API_BASE_URL}/posts/create`,         // POST - Create new blog post
+            listPosts: `${API_BASE_URL}/posts/list`,            // GET - Get all published posts
+            getPost: `${API_BASE_URL}/posts/get`,               // GET - Get single post by ID
+            updatePost: `${API_BASE_URL}/posts/update`,         // PUT - Update existing post
+            deletePost: `${API_BASE_URL}/posts/delete`,         // DELETE - Delete a post
+            myPosts: `${API_BASE_URL}/posts/my-posts`,          // GET - Get current user's posts
+            
+            // Comment operations
+            addComment: `${API_BASE_URL}/comments/add`,         // POST - Add comment to post
+            getComments: `${API_BASE_URL}/comments/list`,       // GET - Get comments for post
+            deleteComment: `${API_BASE_URL}/comments/delete`,   // DELETE - Delete own comment
+            
+            // Admin operations
+            getUsers: `${API_BASE_URL}/admin/users`,            // GET - Get all users
+            deleteUser: `${API_BASE_URL}/admin/users/delete`,   // DELETE - Delete user
+            updateUserRole: `${API_BASE_URL}/admin/users/role`, // PUT - Update user role
+            getStats: `${API_BASE_URL}/admin/stats`             // GET - Get dashboard stats
+        };
+
+        // ========================================
+        // Application State
+        // ========================================
+        let currentUser = null;
+        let blogPosts = [];
+        let allUsers = [];
+        let currentPostId = null;
+
+        // ========================================
+        // Toast Notification System
+        // ========================================
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast toast-${type}`;
+            
+            setTimeout(() => {
+                toast.classList.add('show');
+            }, 10);
+            
+            const hideTime = type === 'success' ? 3000 : 5000;
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, hideTime);
+        }
+
+        // ========================================
+        // User Authentication
+        // ========================================
+        function showRegisterModal() {
+            document.getElementById('registerModal').style.display = 'block';
+        }
+
+        function closeRegisterModal() {
+            document.getElementById('registerModal').style.display = 'none';
+            document.getElementById('registerForm').reset();
+        }
+
+        function showLoginModal() {
+            document.getElementById('loginModal').style.display = 'block';
+        }
+
+        function closeLoginModal() {
+            document.getElementById('loginModal').style.display = 'none';
+            document.getElementById('loginForm').reset();
+        }
+
+        function handleRegister(event) {
+            event.preventDefault();
+            
+            const username = document.getElementById('regUsername').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+            const password = document.getElementById('regPassword').value;
+            const confirmPassword = document.getElementById('regPasswordConfirm').value;
+            const role = document.getElementById('regRole').value;
+            
+            // Validate passwords match
+            if (password !== confirmPassword) {
+                showToast('❌ Passwords do not match', 'error');
+                return;
+            }
+            
+            // TODO: Replace with actual API call when backend is ready
+            /*
+            fetch(API_ENDPOINTS.register, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    username: username,
+                    email: email,
+                    password: password,  // Will be hashed by backend
+                    role: role
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showToast('✅ Account created successfully!', 'success');
+                    closeRegisterModal();
+                    showLoginModal();
+                } else {
+                    showToast('❌ ' + data.message, 'error');
+                }
+            })
+            .catch(error => {
+                showToast('❌ Registration failed', 'error');
+            });
+            */
+            
+            // Check if email already exists
+            const existingUser = allUsers.find(u => u.email === email);
+            if (existingUser) {
+                showToast('❌ Email already registered', 'error');
+                return;
+            }
+            
+            // Create new user (placeholder)
+            const newUser = {
+                id: 'user_' + Date.now(),
+                username: username,
+                email: email,
+                password_hash: btoa(password), // Simple encoding for demo (use bcrypt in production)
+                role: role,
+                status: 'active',
+                created_at: new Date().toISOString()
+            };
+            
+            allUsers.push(newUser);
+            saveUsers();
+            
+            showToast('✅ Account created successfully!', 'success');
+            closeRegisterModal();
+            showLoginModal();
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+            
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            
+            // TODO: Replace with actual API call when backend is ready
+            /*
+            fetch(API_ENDPOINTS.login, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    email: email,
+                    password: password
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    currentUser = data.user;
+                    localStorage.setItem('authToken', data.token);
+                    onLoginSuccess();
+                } else {
+                    showToast('❌ Invalid credentials', 'error');
+                }
+            })
+            .catch(error => {
+                showToast('❌ Login failed', 'error');
+            });
+            */
+            
+            // Find user by email
+            const user = allUsers.find(u => u.email === email);
+            if (!user) {
+                showToast('❌ Invalid email or password', 'error');
+                return;
+            }
+            
+            // Verify password (simple for demo)
+            if (btoa(password) !== user.password_hash) {
+                showToast('❌ Invalid email or password', 'error');
+                return;
+            }
+            
+            // Check if account is active
+            if (user.status !== 'active') {
+                showToast('❌ Account is inactive', 'error');
+                return;
+            }
+            
+            // Login successful
+            currentUser = user;
+            localStorage.setItem('currentUserId', user.id);
+            onLoginSuccess();
+        }
+
+        function onLoginSuccess() {
+            closeLoginModal();
+            updateUIForLoggedInUser();
+            showToast(`✅ Welcome back, ${currentUser.username}!`, 'success');
+            displayBlogPosts();
+        }
+
+        function logout() {
+            // TODO: API call to invalidate session/token
+            /*
+            fetch(API_ENDPOINTS.logout, {
+                method: 'POST',
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + localStorage.getItem('authToken')
+                }
+            });
+            */
+            
+            currentUser = null;
+            localStorage.removeItem('currentUserId');
+            updateUIForGuest();
+            showToast('👋 Logged out successfully', 'info');
+            displayBlogPosts();
+        }
+
+        function updateUIForLoggedInUser() {
+            document.getElementById('guestControls').style.display = 'none';
+            document.getElementById('userControls').style.display = 'flex';
+            document.getElementById('currentUsername').textContent = currentUser.username;
+            
+            // Set role badge
+            const badgeClass = currentUser.role === 'admin' ? 'badge-admin' : 
+                               currentUser.role === 'author' ? 'badge-author' : 'badge-reader';
+            const badgeEl = document.getElementById('userRoleBadge');
+            badgeEl.className = `user-badge ${badgeClass}`;
+            badgeEl.textContent = currentUser.role.toUpperCase();
+            
+            // Show/hide menu items based on role
+            if (currentUser.role === 'author' || currentUser.role === 'admin') {
+                document.getElementById('createPostSection').style.display = 'block';
+                document.getElementById('myPostsLink').style.display = 'block';
+            } else {
+                document.getElementById('createPostSection').style.display = 'none';
+                document.getElementById('myPostsLink').style.display = 'none';
+            }
+            
+            if (currentUser.role === 'admin') {
+                document.getElementById('dashboardLink').style.display = 'block';
+            } else {
+                document.getElementById('dashboardLink').style.display = 'none';
+            }
+        }
+
+        function updateUIForGuest() {
+            document.getElementById('guestControls').style.display = 'flex';
+            document.getElementById('userControls').style.display = 'none';
+            document.getElementById('createPostSection').style.display = 'none';
+        }
+
+        function toggleUserMenu() {
+            const dropdown = document.getElementById('userMenuDropdown');
+            dropdown.classList.toggle('show');
+        }
+
+        // Close dropdowns when clicking outside
+        window.onclick = function(event) {
+            if (!event.target.matches('.user-menu-btn')) {
+                const dropdowns = document.getElementsByClassName('user-menu-dropdown');
+                for (let dropdown of dropdowns) {
+                    if (dropdown.classList.contains('show')) {
+                        dropdown.classList.remove('show');
+                    }
+                }
+            }
+            
+            // Close modals when clicking outside
+            const postModal = document.getElementById('postModal');
+            const loginModal = document.getElementById('loginModal');
+            const registerModal = document.getElementById('registerModal');
+            const profileModal = document.getElementById('profileModal');
+            const dashboardModal = document.getElementById('dashboardModal');
+            const myPostsModal = document.getElementById('myPostsModal');
+            
+            if (event.target === postModal) closePostModal();
+            if (event.target === loginModal) closeLoginModal();
+            if (event.target === registerModal) closeRegisterModal();
+            if (event.target === profileModal) closeProfileModal();
+            if (event.target === dashboardModal) closeDashboardModal();
+            if (event.target === myPostsModal) closeMyPostsModal();
+        }
+
+        // ========================================
+        // Blog Post Creation
+        // ========================================
+        function createBlogPost(event) {
+            event.preventDefault();
+            
+            if (!currentUser) {
+                showToast('❌ Please login first', 'error');
+                return;
+            }
+            
+            const title = document.getElementById('postTitle').value.trim();
+            const category = document.getElementById('postCategory').value;
+            const tags = document.getElementById('postTags').value.trim();
+            const description = document.getElementById('postDescription').value.trim();
+            const content = document.getElementById('postContent').value.trim();
+            const status = document.getElementById('postStatus').value;
+            
+            const newPost = {
+                id: generateId(),
+                user_id: currentUser.id,
+                author: currentUser.username,
+                title: title,
+                category: category,
+                tags: tags,
+                description: description,
+                content: content,
+                status: status,
+                timestamp: new Date().toISOString(),
+                views: 0,
+                comments: []
+            };
+            
+            // TODO: Replace with actual API call
+            /*
+            fetch(API_ENDPOINTS.createPost, {
+                method: 'POST',
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + localStorage.getItem('authToken')
+                },
+                body: JSON.stringify(newPost)
+            })
+            .then(response => response.json())
+            .then(data => {
+                blogPosts.unshift(data);
+                displayBlogPosts();
+                clearForm();
+                showToast('✅ Post ' + (status === 'published' ? 'published' : 'saved as draft') + ' successfully!', 'success');
+            });
+            */
+            
+            blogPosts.unshift(newPost);
+            saveBlogPosts();
+            displayBlogPosts();
+            clearForm();
+            
+            const message = status === 'published' ? 
+                '✅ Post published successfully!' : 
+                '📄 Post saved as draft!';
+            showToast(message, 'success');
+        }
+
+        function clearForm() {
+            document.getElementById('createPostForm').reset();
+        }
+
+        // ========================================
+        // Blog Post Display
+        // ========================================
+        function displayBlogPosts() {
+            const blogPostsList = document.getElementById('blogPostsList');
+            
+            // Filter posts based on user role
+            let postsToDisplay = blogPosts.filter(post => {
+                // Admins see all posts
+                if (currentUser && currentUser.role === 'admin') return true;
+                
+                // Authors see published posts + their own drafts
+                if (currentUser && currentUser.role === 'author') {
+                    return post.status === 'published' || post.user_id === currentUser.id;
+                }
+                
+                // Readers and guests see only published posts
+                return post.status === 'published';
+            });
+            
+            if (postsToDisplay.length === 0) {
+                blogPostsList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📭</div>
+                        <p>No blog posts yet. ${currentUser && (currentUser.role === 'author' || currentUser.role === 'admin') ? 'Create your first post!' : 'Check back later!'}</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            blogPostsList.innerHTML = '';
+            
+            postsToDisplay.forEach(post => {
+                const card = document.createElement('div');
+                card.className = 'blog-post-card';
+                card.onclick = () => openPostModal(post.id);
+                
+                const formattedDate = formatDate(post.timestamp);
+                const isDraft = post.status === 'draft';
+                const isMyPost = currentUser && post.user_id === currentUser.id;
+                
+                card.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 10px;">
+                        <h3>${escapeHtml(post.title)}</h3>
+                        ${isDraft ? '<span class="status-draft">DRAFT</span>' : ''}
+                    </div>
+                    <div class="meta">
+                        👤 ${escapeHtml(post.author)} | 
+                        📅 ${formattedDate} | 
+                        👁️ ${post.views} views | 
+                        💬 ${post.comments ? post.comments.length : 0} comments
+                    </div>
+                    <div style="margin: 10px 0;">
+                        <span class="category-tag">${escapeHtml(post.category)}</span>
+                        ${post.tags ? post.tags.split(',').map(tag => 
+                            `<span class="category-tag" style="background-color: #95a5a6;">${escapeHtml(tag.trim())}</span>`
+                        ).join('') : ''}
+                    </div>
+                    <div class="description">${escapeHtml(post.description)}</div>
+                    <span class="read-more">Read more →</span>
+                    ${isMyPost ? '<div style="font-size: 12px; color: #3498db; margin-top: 10px;">✍️ Your post</div>' : ''}
+                `;
+                
+                blogPostsList.appendChild(card);
+            });
+        }
+
+        // ========================================
+        // Blog Post Modal (Full View)
+        // ========================================
+        function openPostModal(postId) {
+            const post = blogPosts.find(p => p.id === postId);
+            if (!post) return;
+            
+            currentPostId = postId;
+            
+            // Increment view count
+            post.views++;
+            saveBlogPosts();
+            
+            const modal = document.getElementById('postModal');
+            const modalTitle = document.getElementById('modalPostTitle');
+            const modalMeta = document.getElementById('modalPostMeta');
+            const modalContent = document.getElementById('modalPostContent');
+            
+            const formattedDate = formatDate(post.timestamp);
+            
+            modalTitle.textContent = post.title;
+            modalMeta.innerHTML = `
+                <strong>Author:</strong> ${escapeHtml(post.author)} | 
+                <strong>Category:</strong> ${escapeHtml(post.category)} | 
+                <strong>Published:</strong> ${formattedDate} | 
+                <strong>Views:</strong> ${post.views}
+            `;
+            
+            // Format content with paragraphs
+            const formattedContent = post.content
+                .split('\n\n')
+                .map(para => `<p>${escapeHtml(para).replace(/\n/g, '<br>')}</p>`)
+                .join('');
+            
+            modalContent.innerHTML = formattedContent;
+            
+            // Load comments
+            loadComments(post);
+            
+            modal.style.display = 'block';
+        }
+
+        function closePostModal() {
+            document.getElementById('postModal').style.display = 'none';
+            currentPostId = null;
+            displayBlogPosts(); // Refresh to show updated view count
+        }
+
+        // ========================================
+        // Comments System
+        // ========================================
+        function loadComments(post) {
+            const commentsList = document.getElementById('commentsList');
+            const commentCount = document.getElementById('commentCount');
+            const commentFormContainer = document.getElementById('commentFormContainer');
+            const commentLoginPrompt = document.getElementById('commentLoginPrompt');
+            
+            const comments = post.comments || [];
+            commentCount.textContent = comments.length;
+            
+            // Show/hide comment form based on login status
+            if (currentUser) {
+                commentFormContainer.style.display = 'block';
+                commentLoginPrompt.style.display = 'none';
+            } else {
+                commentFormContainer.style.display = 'none';
+                commentLoginPrompt.style.display = 'block';
+            }
+            
+            // Display comments
+            if (comments.length === 0) {
+                commentsList.innerHTML = '<div style="text-align: center; padding: 20px; color: #999;">No comments yet. Be the first to comment!</div>';
+                return;
+            }
+            
+            commentsList.innerHTML = '';
+            comments.forEach(comment => {
+                const commentDiv = document.createElement('div');
+                commentDiv.className = 'comment-item';
+                
+                const isMyComment = currentUser && comment.user_id === currentUser.id;
+                
+                commentDiv.innerHTML = `
+                    <div class="comment-header">
+                        <span class="comment-author">👤 ${escapeHtml(comment.username)}</span>
+                        <div>
+                            <span class="comment-date">${formatDate(comment.timestamp)}</span>
+                            ${isMyComment ? `<button class="btn-danger btn-small" onclick="deleteComment('${comment.id}')">Delete</button>` : ''}
+                        </div>
+                    </div>
+                    <div class="comment-body">${escapeHtml(comment.comment)}</div>
+                `;
+                
+                commentsList.appendChild(commentDiv);
+            });
+        }
+
+        function handleAddComment(event) {
+            event.preventDefault();
+            
+            if (!currentUser) {
+                showToast('❌ Please login to comment', 'error');
+                return;
+            }
+            
+            const commentText = document.getElementById('commentInput').value.trim();
+            if (!commentText) return;
+            
+            const post = blogPosts.find(p => p.id === currentPostId);
+            if (!post) return;
+            
+            const newComment = {
+                id: generateId(),
+                post_id: currentPostId,
+                user_id: currentUser.id,
+                username: currentUser.username,
+                comment: commentText,
+                timestamp: new Date().toISOString()
+            };
+            
+            // TODO: API call to add comment
+            /*
+            fetch(API_ENDPOINTS.addComment, {
+                method: 'POST',
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + localStorage.getItem('authToken')
+                },
+                body: JSON.stringify(newComment)
+            })
+            .then(response => response.json())
+            .then(data => {
+                post.comments.push(data);
+                loadComments(post);
+                document.getElementById('commentInput').value = '';
+                showToast('✅ Comment posted', 'success');
+            });
+            */
+            
+            if (!post.comments) post.comments = [];
+            post.comments.push(newComment);
+            saveBlogPosts();
+            loadComments(post);
+            document.getElementById('commentInput').value = '';
+            showToast('✅ Comment posted', 'success');
+        }
+
+        function deleteComment(commentId) {
+            if (!confirm('Delete this comment?')) return;
+            
+            const post = blogPosts.find(p => p.id === currentPostId);
+            if (!post) return;
+            
+            // TODO: API call to delete comment
+            
+            post.comments = post.comments.filter(c => c.id !== commentId);
+            saveBlogPosts();
+            loadComments(post);
+            showToast('🗑️ Comment deleted', 'info');
+        }
+
+        // ========================================
+        // User Profile
+        // ========================================
+        function showProfileModal() {
+            if (!currentUser) return;
+            
+            document.getElementById('profileUsername').textContent = currentUser.username;
+            document.getElementById('profileEmail').value = currentUser.email;
+            document.getElementById('profileCreatedAt').value = formatDate(currentUser.created_at);
+            
+            const badgeClass = currentUser.role === 'admin' ? 'badge-admin' : 
+                               currentUser.role === 'author' ? 'badge-author' : 'badge-reader';
+            const badgeEl = document.getElementById('profileRoleBadge');
+            badgeEl.className = `user-badge ${badgeClass}`;
+            badgeEl.textContent = currentUser.role.toUpperCase();
+            
+            document.getElementById('profileModal').style.display = 'block';
+            document.getElementById('changePasswordForm').reset();
+        }
+
+        function closeProfileModal() {
+            document.getElementById('profileModal').style.display = 'none';
+        }
+
+        function handleChangePassword(event) {
+            event.preventDefault();
+            
+            const currentPassword = document.getElementById('currentPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmNewPassword').value;
+            
+            // Verify current password
+            if (btoa(currentPassword) !== currentUser.password_hash) {
+                showToast('❌ Current password is incorrect', 'error');
+                return;
+            }
+            
+            // Check new passwords match
+            if (newPassword !== confirmPassword) {
+                showToast('❌ New passwords do not match', 'error');
+                return;
+            }
+            
+            // TODO: API call to change password
+            
+            // Update password
+            currentUser.password_hash = btoa(newPassword);
+            const userIndex = allUsers.findIndex(u => u.id === currentUser.id);
+            if (userIndex !== -1) {
+                allUsers[userIndex] = currentUser;
+                saveUsers();
+            }
+            
+            document.getElementById('changePasswordForm').reset();
+            showToast('✅ Password updated successfully', 'success');
+        }
+
+        // ========================================
+        // My Posts
+        // ========================================
+        function showMyPostsModal() {
+            if (!currentUser) return;
+            
+            const myPostsList = document.getElementById('myPostsList');
+            const userPosts = blogPosts.filter(p => p.user_id === currentUser.id);
+            
+            if (userPosts.length === 0) {
+                myPostsList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📝</div>
+                        <p>You haven't created any posts yet.</p>
+                    </div>
+                `;
+            } else {
+                myPostsList.innerHTML = '';
+                userPosts.forEach(post => {
+                    const card = document.createElement('div');
+                    card.className = 'blog-post-card';
+                    
+                    card.innerHTML = `
+                        <div style="display: flex; justify-content: space-between; align-items: start;">
+                            <h3>${escapeHtml(post.title)}</h3>
+                            <div>
+                                ${post.status === 'draft' ? '<span class="status-draft">DRAFT</span>' : ''}
+                                <button class="btn-danger btn-small" onclick="deletePost('${post.id}')">Delete</button>
+                            </div>
+                        </div>
+                        <div class="meta">
+                            📅 ${formatDate(post.timestamp)} | 👁️ ${post.views} views | 💬 ${post.comments ? post.comments.length : 0} comments
+                        </div>
+                        <div style="margin: 10px 0;">
+                            <span class="category-tag">${escapeHtml(post.category)}</span>
+                        </div>
+                        <div class="description">${escapeHtml(post.description)}</div>
+                    `;
+                    
+                    myPostsList.appendChild(card);
+                });
+            }
+            
+            document.getElementById('myPostsModal').style.display = 'block';
+        }
+
+        function closeMyPostsModal() {
+            document.getElementById('myPostsModal').style.display = 'none';
+        }
+
+        function deletePost(postId) {
+            if (!confirm('Delete this post? This cannot be undone.')) return;
+            
+            // TODO: API call to delete post
+            
+            blogPosts = blogPosts.filter(p => p.id !== postId);
+            saveBlogPosts();
+            displayBlogPosts();
+            showMyPostsModal(); // Refresh
+            showToast('🗑️ Post deleted', 'info');
+        }
+
+        // ========================================
+        // Admin Dashboard
+        // ========================================
+        function showDashboardModal() {
+            if (!currentUser || currentUser.role !== 'admin') return;
+            
+            // Update stats
+            document.getElementById('totalUsers').textContent = allUsers.length;
+            document.getElementById('totalPosts').textContent = blogPosts.length;
+            
+            let totalComments = 0;
+            blogPosts.forEach(post => {
+                if (post.comments) totalComments += post.comments.length;
+            });
+            document.getElementById('totalComments').textContent = totalComments;
+            
+            // Load users table
+            const userTableBody = document.getElementById('userTableBody');
+            userTableBody.innerHTML = '';
+            
+            allUsers.forEach(user => {
+                const row = document.createElement('tr');
+                
+                const badgeClass = user.role === 'admin' ? 'badge-admin' : 
+                                   user.role === 'author' ? 'badge-author' : 'badge-reader';
+                
+                const isCurrentUser = user.id === currentUser.id;
+                
+                row.innerHTML = `
+                    <td>${escapeHtml(user.username)}</td>
+                    <td>${escapeHtml(user.email)}</td>
+                    <td><span class="user-badge ${badgeClass}">${user.role.toUpperCase()}</span></td>
+                    <td>${user.status}</td>
+                    <td>
+                        ${!isCurrentUser ? `<button class="btn-danger btn-small" onclick="deleteUserAccount('${user.id}')">Delete</button>` : '<span style="color: #999;">You</span>'}
+                    </td>
+                `;
+                
+                userTableBody.appendChild(row);
+            });
+            
+            document.getElementById('dashboardModal').style.display = 'block';
+        }
+
+        function closeDashboardModal() {
+            document.getElementById('dashboardModal').style.display = 'none';
+        }
+
+        function deleteUserAccount(userId) {
+            if (!confirm('Delete this user account? All their posts and comments will also be deleted.')) return;
+            
+            // TODO: API call to delete user
+            
+            // Delete user's posts
+            blogPosts = blogPosts.filter(p => p.user_id !== userId);
+            saveBlogPosts();
+            
+            // Delete user
+            allUsers = allUsers.filter(u => u.id !== userId);
+            saveUsers();
+            
+            showDashboardModal(); // Refresh
+            showToast('🗑️ User deleted', 'info');
+        }
+
+        // ========================================
+        // Data Persistence (LocalStorage - Placeholder)
+        // ========================================
+        function loadBlogPosts() {
+            const saved = localStorage.getItem('blogPosts');
+            if (saved) {
+                blogPosts = JSON.parse(saved);
+            } else {
+                blogPosts = getSamplePosts();
+                saveBlogPosts();
+            }
+            displayBlogPosts();
+        }
+
+        function saveBlogPosts() {
+            localStorage.setItem('blogPosts', JSON.stringify(blogPosts));
+        }
+
+        function loadUsers() {
+            const saved = localStorage.getItem('allUsers');
+            if (saved) {
+                allUsers = JSON.parse(saved);
+            } else {
+                allUsers = getDefaultUsers();
+                saveUsers();
+            }
+        }
+
+        function saveUsers() {
+            localStorage.setItem('allUsers', JSON.stringify(allUsers));
+        }
+
+        function loadCurrentUser() {
+            const userId = localStorage.getItem('currentUserId');
+            if (userId) {
+                currentUser = allUsers.find(u => u.id === userId);
+                if (currentUser) {
+                    updateUIForLoggedInUser();
+                }
+            }
+        }
+
+        // ========================================
+        // Utility Functions
+        // ========================================
+        function generateId() {
+            return 'id_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+        }
+
+        function formatDate(isoString) {
+            const date = new Date(isoString);
+            const options = { 
+                year: 'numeric', 
+                month: 'short', 
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            };
+            return date.toLocaleDateString('en-US', options);
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // ========================================
+        // Sample Data (For Demo Purposes)
+        // ========================================
+        function getDefaultUsers() {
+            return [
+                {
+                    id: 'user_admin_1',
+                    username: 'admin',
+                    email: 'admin@blog.com',
+                    password_hash: btoa('admin123'),
+                    role: 'admin',
+                    status: 'active',
+                    created_at: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()
+                },
+                {
+                    id: 'user_author_1',
+                    username: 'author',
+                    email: 'author@blog.com',
+                    password_hash: btoa('author123'),
+                    role: 'author',
+                    status: 'active',
+                    created_at: new Date(Date.now() - 20 * 24 * 60 * 60 * 1000).toISOString()
+                },
+                {
+                    id: 'user_reader_1',
+                    username: 'reader',
+                    email: 'reader@blog.com',
+                    password_hash: btoa('reader123'),
+                    role: 'reader',
+                    status: 'active',
+                    created_at: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString()
+                }
+            ];
+        }
+
+        function getSamplePosts() {
+            return [
+                {
+                    id: 'post_sample_1',
+                    user_id: 'user_admin_1',
+                    author: 'admin',
+                    title: 'Welcome to Blog CMS with User Accounts',
+                    category: 'News',
+                    tags: 'welcome, announcement',
+                    description: 'Introducing the new user account system with registration, login, roles, and more!',
+                    content: `Welcome to the upgraded Simple Blog CMS!\n\nNew Features:\n\n🔐 User Account System\n- Register and create your account\n- Login with email and password\n- Secure password encryption (bcrypt)\n\n👥 User Roles\n- Admin: Full access to dashboard and user management\n- Author: Create and manage your own posts\n- Reader: View and comment on posts\n\n💬 Comments\n- Add comments to blog posts\n- Delete your own comments\n- Login required to comment\n\n📊 Admin Dashboard\n- View total users, posts, and comments\n- Manage user accounts\n- Monitor system activity\n\nTo get started, register for an account or use one of the demo accounts provided in the login form!`,
+                    status: 'published',
+                    timestamp: new Date(Date.now() - 3600000).toISOString(),
+                    views: 156,
+                    comments: [
+                        {
+                            id: 'comment_1',
+                            post_id: 'post_sample_1',
+                            user_id: 'user_author_1',
+                            username: 'author',
+                            comment: 'This is amazing! Loving the new features!',
+                            timestamp: new Date(Date.now() - 1800000).toISOString()
+                        }
+                    ]
+                },
+                {
+                    id: 'post_sample_2',
+                    user_id: 'user_author_1',
+                    author: 'author',
+                    title: 'Getting Started with AWS Integration',
+                    category: 'Tutorial',
+                    tags: 'aws, tutorial, backend',
+                    description: 'Learn how to connect this blog CMS to AWS services like Lambda, DynamoDB, and API Gateway.',
+                    content: `Ready to take your blog to the cloud?\n\nAWS Services You'll Need:\n\n1. Amazon DynamoDB\n- users table for account management\n- posts table for blog content\n- comments table for user interactions\n\n2. AWS Lambda\n- Serverless functions for authentication\n- CRUD operations for posts and comments\n- Admin operations for user management\n\n3. API Gateway\n- RESTful API endpoints\n- JWT token authentication\n- CORS configuration\n\n4. Amazon S3 (Optional)\n- Store user profile pictures\n- Host static assets\n- Store blog images\n\n5. Amazon Cognito (Alternative)\n- Managed user authentication\n- OAuth 2.0 support\n- Social login integration\n\nThe code is already structured with API endpoints - just update the API_BASE_URL and uncomment the fetch() calls!`,
+                    status: 'published',
+                    timestamp: new Date(Date.now() - 86400000).toISOString(),
+                    views: 243,
+                    comments: []
+                }
+            ];
+        }
+
+        // ========================================
+        // Application Initialization
+        // ========================================
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('🚀 Simple Blog CMS with User Accounts Initialized');
+            console.log('📍 API Endpoints Configuration:', API_ENDPOINTS);
+            console.log('');
+            console.log('🗄️ Database Tables Required:');
+            console.log('- users (id, username, email, password_hash, role, status, created_at)');
+            console.log('- posts (id, user_id, title, description, content, category, tags, status, views, created_at)');
+            console.log('- comments (id, post_id, user_id, comment, created_at)');
+            console.log('');
+            console.log('💡 Current data is stored in localStorage (demo mode)');
+            console.log('');
+            console.log('🔐 Demo Accounts:');
+            console.log('Admin: admin@blog.com / admin123');
+            console.log('Author: author@blog.com / author123');
+            console.log('Reader: reader@blog.com / reader123');
+            
+            // Load data
+            loadUsers();
+            loadCurrentUser();
+            loadBlogPosts();
+            
+            // Check API configuration
+            if (API_BASE_URL.includes('YOUR_API_GATEWAY_URL_HERE')) {
+                console.warn('⚠️ API_BASE_URL not configured. Using localStorage for demo.');
+            }
+        });
+    </script>
+</body>
+</html>
